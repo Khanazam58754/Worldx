@@ -1,509 +1,235 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WORLDX 2050</title>
+<title>WORLDX 2050 | Open World</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{overflow:hidden;background:#080d20;color:white;font-family:Arial}
-header{
- position:absolute;top:0;width:100%;height:55px;z-index:5;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 12px;background:#090f24ee;border-bottom:1px solid #5969a8
-}
+header{position:absolute;top:0;left:0;width:100%;height:58px;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#080f25ee;border-bottom:1px solid #586da9}
 .logo{font-size:21px;font-weight:bold;color:#a995ff}
-#money{color:#8effc7;background:#17264a;padding:9px;border-radius:18px}
-#scene{position:absolute;inset:55px 0 0}
+#money{color:#8effc7;background:#17264a;padding:9px 12px;border-radius:20px}
+#scene{position:absolute;top:58px;bottom:0;width:100%}
 #scene canvas{display:block}
-.panel{
- position:absolute;z-index:3;top:68px;width:125px;padding:8px;
- background:#0c1536ed;border:1px solid #6574ae;border-radius:12px
-}
-.left{left:7px}.right{right:7px}
+.panel{position:absolute;top:70px;z-index:4;width:125px;padding:8px;background:#0c1536ef;border:1px solid #6574ae;border-radius:12px}
+.left{left:8px}.right{right:8px}
 .panel h3{font-size:12px;color:#c5b4ff;margin-bottom:7px}
-button{
- color:white;background:#202e55;border:1px solid #6375a9;
- border-radius:8px;padding:10px 5px;font-size:11px;cursor:pointer
-}
+button{color:white;background:#202e55;border:1px solid #6375a9;border-radius:8px;padding:10px 5px;font-size:11px;cursor:pointer;touch-action:none}
 .panel button{display:block;width:100%;margin:5px 0;text-align:left}
-#controls{
- position:absolute;z-index:4;bottom:20px;left:12px;
- display:grid;grid-template-columns:48px 48px 48px;gap:5px
-}
-#controls button{height:44px;font-size:20px}
+#controls{position:absolute;z-index:5;bottom:22px;left:12px;display:grid;grid-template-columns:48px 48px 48px;gap:5px}
+#controls button{height:45px;font-size:20px}
 #controls button:nth-child(1){grid-column:2}
 #controls button:nth-child(2){grid-column:1;grid-row:2}
 #controls button:nth-child(3){grid-column:2;grid-row:2}
 #controls button:nth-child(4){grid-column:3;grid-row:2}
-#status{
- position:absolute;z-index:4;bottom:28px;left:50%;
- transform:translateX(-50%);white-space:nowrap;
- background:#101a38ed;border:1px solid #6375b5;
- border-radius:20px;padding:10px 12px;font-size:11px
-}
-@media(max-width:430px){
- .panel{width:112px;padding:6px}
- .panel button{font-size:10px;padding:8px 3px}
- #status{bottom:125px}
-}
+#status{position:absolute;z-index:5;bottom:28px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#101a38ed;border:1px solid #6375b5;border-radius:20px;padding:10px 12px;font-size:11px}
+@media(max-width:430px){.panel{width:112px;padding:6px}.panel button{font-size:10px;padding:8px 3px}#status{bottom:125px}}
 </style>
 </head>
 <body>
-<header>
- <div class="logo">🌐 WORLDX 2050</div>
- <div id="money">💰 1000 WX</div>
-</header>
-
+<header><div class="logo">🌐 WORLDX 2050</div><div id="money">💰 1000 WX</div></header>
 <div id="scene"></div>
-
 <div class="panel left">
- <h3>🌆 FUTURE CITY</h3>
- <button data-place="city">🏙️ City Center</button>
- <button data-place="mall">🛍️ Mega Mall</button>
- <button data-place="home">🏠 My Home</button>
- <button data-place="park">🌳 Sky Park</button>
+<h3>🌆 WORLD MAP</h3>
+<button data-place="city">🏙️ Future City</button>
+<button data-place="mall">🛍️ Mega Mall</button>
+<button data-place="home">🏠 My Home</button>
+<button data-place="park">🌳 Sky Park</button>
 </div>
-
 <div class="panel right">
- <h3>🚘 PLAYER</h3>
- <button id="vehicle">🚗 Enter Car</button>
- <button id="exit">🚶 Exit Car</button>
- <button id="mission">🎯 Mission</button>
+<h3>🚘 PLAYER</h3>
+<button id="carBtn">🚗 Enter Car</button>
+<button id="planeBtn">✈️ Enter Aircraft</button>
+<button id="exitBtn">🚶 Exit Vehicle</button>
+<button id="missionBtn">🎯 Mission</button>
 </div>
-
 <div id="controls">
- <button data-move="up">↑</button>
- <button data-move="left">←</button>
- <button data-move="down">↓</button>
- <button data-move="right">→</button>
+<button data-move="up">↑</button><button data-move="left">←</button>
+<button data-move="down">↓</button><button data-move="right">→</button>
 </div>
-
-<div id="status">WORLDX 2050 • Loading city...</div>
-
+<div id="status">Welcome to WORLDX 2050</div>
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const container=document.getElementById('scene');
 const status=document.getElementById('status');
 const moneyDisplay=document.getElementById('money');
-
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x101b38);
-scene.fog=new THREE.Fog(0x101b38,45,145);
-
-const camera=new THREE.PerspectiveCamera(
- 65,innerWidth/(innerHeight-55),0.1,300
-);
-camera.position.set(0,7,12);
-
+scene.fog=new THREE.Fog(0x101b38,45,150);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/(innerHeight-58),.1,400);
+camera.position.set(0,7,13);
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.setSize(innerWidth,innerHeight-55);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight-58);
 renderer.shadowMap.enabled=true;
 container.appendChild(renderer.domElement);
-
 scene.add(new THREE.HemisphereLight(0x9dbbff,0x25213d,2));
-
-const sun=new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(20,35,15);
-sun.castShadow=true;
-scene.add(sun);
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(220,220),
- new THREE.MeshStandardMaterial({color:0x25334b})
-);
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
-
-const grid=new THREE.GridHelper(220,110,0x6554bb,0x344766);
-grid.position.y=.025;
-scene.add(grid);
-
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(20,35,15);sun.castShadow=true;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshStandardMaterial({color:0x25334b}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(240,120,0x6554bb,0x344766);grid.position.y=.03;scene.add(grid);
+function road(x,z,w,d){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({color:0x30394c}));r.rotation.x=-Math.PI/2;r.position.set(x,.05,z);scene.add(r)}
+road(0,0,12,180);road(0,0,180,12);road(0,-55,180,8);road(55,0,8,180);
 function building(x,z,w,h,d,color){
- const group=new THREE.Group();
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshStandardMaterial({color,metalness:.3,roughness:.6})
- );
- body.position.y=h/2;
- body.castShadow=true;
- group.add(body);
-
- const roof=new THREE.Mesh(
-  new THREE.BoxGeometry(w+.3,.2,d+.3),
-  new THREE.MeshStandardMaterial({
-   color:0x9873ff,emissive:0x30205d
-  })
- );
- roof.position.y=h+.1;
- group.add(roof);
-
- for(let y=1.5;y<h-1;y+=2){
-  for(let a=-w/2+.7;a<w/2-.3;a+=1.4){
-   const win=new THREE.Mesh(
-    new THREE.BoxGeometry(.55,.7,.06),
-    new THREE.MeshStandardMaterial({
-     color:0x72dfff,emissive:0x164a80
-    })
-   );
-   win.position.set(a,y,d/2+.04);
-   group.add(win);
-  }
- }
- group.position.set(x,0,z);
- scene.add(group);
- return group;
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,metalness:.35,roughness:.5}));
+ body.position.y=h/2;body.castShadow=true;g.add(body);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.2,d+.3),new THREE.MeshStandardMaterial({color:0x9873ff,emissive:0x30205d}));
+ roof.position.y=h+.1;g.add(roof);
+ for(let y=1.5;y<h-1;y+=2){for(let a=-w/2+.7;a<w/2-.3;a+=1.5){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.55,.7,.06),new THREE.MeshStandardMaterial({color:0x72dfff,emissive:0x164a80}));
+  win.position.set(a,y,d/2+.04);g.add(win);
+ }}
+ g.position.set(x,0,z);scene.add(g);return g;
 }
-
-// FUTURE CITY BUILDINGS
-building(-12,-8,7,18,7,0x344b82);
-building(12,-12,8,25,8,0x423d79);
-building(-17,12,7,13,7,0x354d76);
-building(18,10,8,20,8,0x3c477c);
-building(-25,-22,9,24,9,0x304b77);
-building(25,-25,10,29,10,0x3e427c);
-building(0,-32,16,15,9,0x55458a);
-building(-32,0,8,17,8,0x334d78);
-building(32,0,8,21,8,0x3c477c);
-
-// ROADS
-function road(x,z,w,d){
- const r=new THREE.Mesh(
-  new THREE.PlaneGeometry(w,d),
-  new THREE.MeshStandardMaterial({color:0x30394c})
- );
- r.rotation.x=-Math.PI/2;
- r.position.set(x,.04,z);
- scene.add(r);
-}
-road(0,0,10,150);
-road(0,0,150,10);
-
-// ROAD LIGHTS
-for(let z=-55;z<=55;z+=12){
- const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(.08,.12,5,8),
-  new THREE.MeshStandardMaterial({color:0x8a9cc8})
- );
- pole.position.set(6,2.5,z);
- scene.add(pole);
-
- const lamp=new THREE.PointLight(0x63cfff,1.5,12);
- lamp.position.set(6,5,z);
- scene.add(lamp);
-}
-
-// TREES
+building(-14,-10,8,20,8,0x344b82);building(14,-13,8,26,8,0x423d79);
+building(-19,13,8,14,8,0x354d76);building(19,12,8,21,8,0x3c477c);
+building(-27,-28,10,25,10,0x304b77);building(27,-29,10,30,10,0x3e427c);
+building(0,-38,18,17,10,0x55458a);building(-38,0,9,18,9,0x334d78);
+building(38,0,9,22,9,0x3c477c);
 function tree(x,z){
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.18,.25,1.5,8),
-  new THREE.MeshStandardMaterial({color:0x805331})
- );
- trunk.position.set(x,.75,z);
- scene.add(trunk);
-
- const leaves=new THREE.Mesh(
-  new THREE.SphereGeometry(1.2,12,10),
-  new THREE.MeshStandardMaterial({color:0x269b70})
- );
- leaves.position.set(x,2,z);
- scene.add(leaves);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.5,8),new THREE.MeshStandardMaterial({color:0x805331}));
+ trunk.position.set(x,.75,z);scene.add(trunk);
+ const leaves=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,10),new THREE.MeshStandardMaterial({color:0x269b70}));
+ leaves.position.set(x,2,z);scene.add(leaves);
 }
-for(let i=0;i<12;i++){
- tree(-24+(i%4)*3,-8+Math.floor(i/4)*5);
- tree(24+(i%4)*3,8+Math.floor(i/4)*5);
-}
-
-// PART 2 CONTINUES HERE
-</script>
-</body>
-</html>
-
-// PLAYER CHARACTER
-const player = new THREE.Group();
-
-const body = new THREE.Mesh(
- new THREE.CapsuleGeometry(.42,.85,5,10),
- new THREE.MeshStandardMaterial({
-  color:0x7255ff,
-  metalness:.35,
-  roughness:.4
- })
-);
-body.position.y=1.15;
-body.castShadow=true;
-player.add(body);
-
-const head = new THREE.Mesh(
- new THREE.SphereGeometry(.32,16,16),
- new THREE.MeshStandardMaterial({color:0xffc69d})
-);
-head.position.y=2;
-player.add(head);
-
-// FUTURE HELMET
-const helmet = new THREE.Mesh(
- new THREE.SphereGeometry(.34,16,12,0,Math.PI*2,0,Math.PI/2),
- new THREE.MeshStandardMaterial({
-  color:0x36dfff,
-  metalness:.8,
-  roughness:.2
- })
-);
-helmet.position.y=2.05;
-player.add(helmet);
-
-// LEGS
-const legMaterial = new THREE.MeshStandardMaterial({
- color:0x17264a
-});
-
-for(let x of [-.17,.17]){
- const leg = new THREE.Mesh(
-  new THREE.BoxGeometry(.18,.65,.22),
-  legMaterial
- );
- leg.position.set(x,.42,0);
- player.add(leg);
-}
-
-player.position.set(0,0,5);
-scene.add(player);
-
-// FUTURE CAR
-const car = new THREE.Group();
-
-const carBody = new THREE.Mesh(
- new THREE.BoxGeometry(2.1,.65,3.8),
- new THREE.MeshStandardMaterial({
-  color:0x20caff,
-  metalness:.8,
-  roughness:.25
- })
-);
-carBody.position.y=.85;
-car.add(carBody);
-
-const cabin = new THREE.Mesh(
- new THREE.BoxGeometry(1.55,.8,1.8),
- new THREE.MeshStandardMaterial({
-  color:0x17294c,
-  metalness:.8,
-  roughness:.15
- })
-);
-cabin.position.set(0,1.5,-.2);
-car.add(cabin);
-
-// CAR WHEELS
+for(let i=0;i<15;i++){tree(-26+(i%5)*3,-8+Math.floor(i/5)*5);tree(26+(i%5)*3,8+Math.floor(i/5)*5)}
+// Player avatar
+const player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.85,5,10),new THREE.MeshStandardMaterial({color:0x7255ff}));
+body.position.y=1.15;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,16),new THREE.MeshStandardMaterial({color:0xffc69d}));
+head.position.y=2;player.add(head);
+const helmet=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x36dfff,metalness:.7,roughness:.2}));
+helmet.position.y=2.05;player.add(helmet);
+for(const x of [-.17,.17]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.65,.22),new THREE.MeshStandardMaterial({color:0x17264a}));leg.position.set(x,.42,0);player.add(leg)}
+player.position.set(0,0,5);scene.add(player);
+// Car
+const car=new THREE.Group();
+const carBody=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,3.8),new THREE.MeshStandardMaterial({color:0x20caff,metalness:.8,roughness:.25}));
+carBody.position.y=.85;car.add(carBody);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.55,.8,1.8),new THREE.MeshStandardMaterial({color:0x17294c,metalness:.8,roughness:.15}));
+cabin.position.set(0,1.5,-.2);car.add(cabin);
 const wheels=[];
-for(let x of [-1.05,1.05]){
- for(let z of [-1.2,1.2]){
-  const wheel=new THREE.Mesh(
-   new THREE.CylinderGeometry(.38,.38,.22,16),
-   new THREE.MeshStandardMaterial({color:0x111111})
-  );
-  wheel.rotation.z=Math.PI/2;
-  wheel.position.set(x,.45,z);
-  car.add(wheel);
-  wheels.push(wheel);
- }
+for(const x of [-1.05,1.05])for(const z of [-1.2,1.2]){
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),new THREE.MeshStandardMaterial({color:0x111111}));
+ wheel.rotation.z=Math.PI/2;wheel.position.set(x,.45,z);car.add(wheel);wheels.push(wheel);
 }
-
-car.position.set(3,0,5);
-scene.add(car);
-
-// PLAYER AND CAR STATE
-let driving=false;
-let speed=0;
-let direction=0;
-let coins=1000;
-let missionDone=false;
-
-const keys={
- up:false,
- down:false,
- left:false,
- right:false
-};
-
-function message(t){
- status.textContent=t;
+car.position.set(3,0,5);scene.add(car);
+// Simple aircraft
+const plane=new THREE.Group();
+const fuselage=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,4,12),new THREE.MeshStandardMaterial({color:0xb8c9ed,metalness:.7,roughness:.25}));
+fuselage.rotation.x=Math.PI/2;plane.add(fuselage);
+const wing=new THREE.Mesh(new THREE.BoxGeometry(6,.12,1.1),new THREE.MeshStandardMaterial({color:0x36cfff,metalness:.6}));plane.add(wing);
+const tail=new THREE.Mesh(new THREE.BoxGeometry(2,.1,.65),new THREE.MeshStandardMaterial({color:0x36cfff}));tail.position.z=1.6;plane.add(tail);
+plane.position.set(6,0,5);scene.add(plane);
+// Collectible coins
+const coins=[];
+for(let i=0;i<15;i++){
+ const coin=new THREE.Mesh(new THREE.TorusGeometry(.35,.12,8,16),new THREE.MeshStandardMaterial({color:0xffd43b,metalness:.8,emissive:0x6a4100}));
+ coin.position.set(-22+(i%5)*11,1,-22+Math.floor(i/5)*12);scene.add(coin);coins.push(coin);
 }
-
-// TOUCH MOVEMENT CONTROLS
+let money=1000,vehicle=null,speed=0,direction=0,missionDone=false;
+const keys={up:false,down:false,left:false,right:false};
+function message(t){status.textContent=t}
+function updateMoney(){moneyDisplay.textContent='💰 '+money+' WX'}
 document.querySelectorAll('[data-move]').forEach(btn=>{
- const key=btn.dataset.move;
-
- btn.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  keys[key]=true;
- });
-
- const stop=()=>{
-  keys[key]=false;
- };
-
- btn.addEventListener('pointerup',stop);
- btn.addEventListener('pointerleave',stop);
- btn.addEventListener('pointercancel',stop);
+ const k=btn.dataset.move;
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
+ const stop=()=>keys[k]=false;
+ btn.addEventListener('pointerup',stop);btn.addEventListener('pointerleave',stop);btn.addEventListener('pointercancel',stop);
 });
-
-// KEYBOARD CONTROLS
 window.addEventListener('keydown',e=>{
- if(e.key==='ArrowUp'||e.key==='w')keys.up=true;
- if(e.key==='ArrowDown'||e.key==='s')keys.down=true;
- if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
- if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+ const k=e.key.toLowerCase();
+ if(k==='arrowup'||k==='w')keys.up=true;
+ if(k==='arrowdown'||k==='s')keys.down=true;
+ if(k==='arrowleft'||k==='a')keys.left=true;
+ if(k==='arrowright'||k==='d')keys.right=true;
 });
-
 window.addEventListener('keyup',e=>{
- if(e.key==='ArrowUp'||e.key==='w')keys.up=false;
- if(e.key==='ArrowDown'||e.key==='s')keys.down=false;
- if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
- if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
+ const k=e.key.toLowerCase();
+ if(k==='arrowup'||k==='w')keys.up=false;
+ if(k==='arrowdown'||k==='s')keys.down=false;
+ if(k==='arrowleft'||k==='a')keys.left=false;
+ if(k==='arrowright'||k==='d')keys.right=false;
 });
-
-// ENTER CAR
-document.getElementById('vehicle').onclick=()=>{
- const distance=player.position.distanceTo(car.position);
-
- if(distance<5){
-  driving=true;
-  player.visible=false;
-  message('🚗 You are driving your future car!');
- }else{
-  message('Walk closer to your car first!');
- }
+document.getElementById('carBtn').onclick=()=>{
+ if(vehicle)return message('Exit your current vehicle first');
+ if(player.position.distanceTo(car.position)<6){vehicle='car';player.visible=false;speed=0;message('🚗 Driving future car!')}
+ else message('Walk closer to the car first');
 };
-
-// EXIT CAR
-document.getElementById('exit').onclick=()=>{
- if(!driving)return;
-
- driving=false;
- player.visible=true;
- player.position.copy(car.position);
- player.position.x+=2;
- message('🚶 You exited your car');
+document.getElementById('planeBtn').onclick=()=>{
+ if(vehicle)return message('Exit your current vehicle first');
+ if(player.position.distanceTo(plane.position)<7){vehicle='plane';player.visible=false;message('✈️ Aircraft mode activated!')}
+ else message('Walk closer to the aircraft first');
 };
-
-// CAMERA FOLLOW
+document.getElementById('exitBtn').onclick=()=>{
+ if(!vehicle)return message('You are already walking');
+ const current=vehicle==='car'?car:plane;
+ player.position.copy(current.position);player.position.x+=3;player.position.y=0;
+ player.visible=true;vehicle=null;speed=0;message('🚶 Vehicle exited');
+};
 function followCamera(target){
- const offset=new THREE.Vector3(
-  Math.sin(direction)*8,
-  5,
-  Math.cos(direction)*8
- );
- camera.position.lerp(
-  target.clone().add(offset),
-  .09
- );
- camera.lookAt(
-  target.x,
-  target.y+1.2,
-  target.z
- );
+ const offset=new THREE.Vector3(Math.sin(direction)*8,5,Math.cos(direction)*8);
+ camera.position.lerp(target.clone().add(offset),.09);
+ camera.lookAt(target.x,target.y+1.3,target.z);
 }
-
-// MOVEMENT
-function movePlayer(){
- if(driving){
-  if(keys.up)speed=Math.min(speed+.012,.22);
+function moveWorld(){
+ if(vehicle==='car'){
+  if(keys.up)speed=Math.min(speed+.012,.25);
   else if(keys.down)speed=Math.max(speed-.012,-.12);
-  else speed*=.94;
-
-  if(keys.left)direction+=.035;
-  if(keys.right)direction-=.035;
-
-  car.rotation.y=direction;
-  car.position.x+=Math.sin(direction)*speed;
-  car.position.z+=Math.cos(direction)*speed;
-
-  wheels.forEach(w=>w.rotation.x+=speed*2);
-
-  followCamera(car.position);
+  else speed*=.96;
+  if(keys.left)direction+=.035;if(keys.right)direction-=.035;
+  car.rotation.y=direction;car.position.x+=Math.sin(direction)*speed;car.position.z+=Math.cos(direction)*speed;
+  wheels.forEach(w=>w.rotation.x+=speed*2);followCamera(car.position);
+ }else if(vehicle==='plane'){
+  if(keys.up)speed=Math.min(speed+.008,.3);
+  else if(keys.down)speed=Math.max(speed-.008,-.1);
+  else speed*=.97;
+  if(keys.left)direction+=.025;if(keys.right)direction-=.025;
+  plane.rotation.y=direction;plane.position.x+=Math.sin(direction)*speed;plane.position.z+=Math.cos(direction)*speed;
+  if(keys.up)plane.position.y=Math.min(plane.position.y+.025,18);
+  if(keys.down)plane.position.y=Math.max(plane.position.y-.025,0);
+  followCamera(plane.position);
  }else{
-  let move=0;
-  if(keys.up)move=.13;
-  if(keys.down)move=-.13;
-  if(keys.left)direction+=.035;
-  if(keys.right)direction-=.035;
-
-  player.rotation.y=direction;
-  player.position.x+=Math.sin(direction)*move;
-  player.position.z+=Math.cos(direction)*move;
-
+  let move=0;if(keys.up)move=.13;if(keys.down)move=-.13;
+  if(keys.left)direction+=.035;if(keys.right)direction-=.035;
+  player.rotation.y=direction;player.position.x+=Math.sin(direction)*move;player.position.z+=Math.cos(direction)*move;
   followCamera(player.position);
  }
 }
-
-// WORLD LOCATIONS
 document.querySelectorAll('[data-place]').forEach(btn=>{
  btn.onclick=()=>{
-  const place=btn.dataset.place;
-
-  if(place==='city'){
-   player.position.set(0,0,5);
-  }
-  if(place==='mall'){
-   player.position.set(0,0,-28);
-  }
-  if(place==='home'){
-   player.position.set(-12,0,-8);
-  }
-  if(place==='park'){
-   player.position.set(24,0,8);
-  }
-
-  driving=false;
-  player.visible=true;
-  speed=0;
-  message('📍 Exploring: '+place.toUpperCase());
+  if(vehicle){message('Exit vehicle before changing location');return}
+  const places={city:[0,0,5],mall:[0,0,-38],home:[-14,0,-10],park:[26,0,15]};
+  player.position.set(...places[btn.dataset.place]);message('📍 Exploring '+btn.dataset.place.toUpperCase());
  };
 });
-
-// MISSION
-document.getElementById('mission').onclick=()=>{
- if(missionDone){
-  message('Mission already completed!');
-  return;
- }
-
- const distance=player.position.distanceTo(
-  new THREE.Vector3(0,0,-28)
- );
-
- if(distance<5){
-  missionDone=true;
-  coins+=100;
-  moneyDisplay.textContent='💰 '+coins+' WX';
-  message('🏆 Mission completed! +100 WX');
- }else{
-  message('🎯 Mission: Reach the Mega Mall!');
- }
+document.getElementById('missionBtn').onclick=()=>{
+ const target=new THREE.Vector3(0,0,-38);
+ const current=vehicle==='car'?car.position:vehicle==='plane'?plane.position:player.position;
+ if(current.distanceTo(target)<8){
+  if(!missionDone){missionDone=true;money+=100;updateMoney();message('🏆 Mission completed! +100 WX')}
+  else message('Mission already completed!');
+ }else message('🎯 Mission: Reach the Mega Mall!');
 };
-
-// ANIMATION
 function animate(){
- requestAnimationFrame(animate);
-
- movePlayer();
-
+ requestAnimationFrame(animate);moveWorld();
+ const current=vehicle==='car'?car.position:vehicle==='plane'?plane.position:player.position;
+ coins.forEach((coin,i)=>{
+  coin.rotation.y+=.025;coin.position.y=1+Math.sin(Date.now()*.002+i)*.15;
+  if(coin.visible&&current.distanceTo(coin.position)<2){coin.visible=false;money+=10;updateMoney();message('🪙 You collected 10 WX!')}
+ });
  renderer.render(scene,camera);
 }
 animate();
-
-// RESIZE
 window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/(innerHeight-55);
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight-55);
+ camera.aspect=innerWidth/(innerHeight-58);camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight-58);
 });
-
-message('🌍 WORLDX 2050 is ready to explore!');
+message('🌍 WORLDX 2050 ready!');
+</script>
+</body>
+</html>
